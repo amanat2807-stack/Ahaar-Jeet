@@ -1,25 +1,80 @@
 # Ahaar-Jeet
-Intelligent Food Waste Reduction and Redistribution Platform
+Ahaar-Jeet — Intelligent Food Waste Reduction and Redistribution Platform
 
-A React and Vite.js web application designed to connect surplus food from hostels, restaurants, and households with shelters, community kitchens, and individuals in need before edible food goes to waste.
+Live Website: https://ahaar-jeet.vercel.app/
+
+Ahaar-Jeet is a web-based civic impact platform built with React and Vite.js that connects surplus food from hostels, restaurants, event venues, and households with shelters, community kitchens, and individuals experiencing food insecurity before edible meals go to waste.
+
+Problem Statement & Vision
+
+Every day, significant quantities of safe, freshly cooked food are discarded by college hostels, restaurants, and households, while millions of people struggle to afford a single nutritious meal. Ahaar-Jeet bridges this gap by offering a fast, dignified, and organized redistribution workflow—ensuring surplus meals reach shelters, NGOs, and community members who need a meal in time.
 
 Key Features
 
-Multi-Page Interface: Dedicated pages for Home, Share Surplus Food, Available Food Feed, Impact and Waste Reality, and FAQs and Enquiry.
+True Multi-Page Navigation: Dedicated routes for Home, Share Surplus Food, Available Food Feed, Impact & Waste Reality, and FAQs & Enquiry for a clean, distraction-free user experience.
 
-Quick Surplus Logging: Post excess meals with photo preview, serving count, pickup window, and a hygiene checklist.
+Surplus Food Logging with Photo Preview: Donors can log excess meals in seconds by uploading a real photo of the food, specifying serving count, safe pickup window, locality, and confirming a 3-point hygiene and freshness checklist.
 
-Dietary and Feed Filters: Filter meals by Pure Veg, Non-Veg, allergen tags, source type, and urgent pickup windows.
+Smart Surplus Estimator: A built-in helper for hostel messes and event organizers to calculate estimated leftover servings based on expected versus actual headcount.
 
-Community Coordination: Two-way claim options for shelters or individuals in need and volunteer delivery runners, complete with a pickup code pass.
+Dietary, Allergen & Urgency Filters: Clear Pure Veg and Non-Veg indicators alongside optional tags (Mild Spice, Contains Nuts, Dairy-Free, Jain-Friendly), source type filters (Hostel, Restaurant, Household), and urgent pickup countdowns.
 
-Impact Appreciation: Highlights hunger and waste statistics alongside an appreciation summary showing meals shared and waste diverted.
+Two-Way Community Coordination: Recipients or shelters can claim meals directly, or nearby volunteers can step in to deliver batches to community kitchens—generating a 4-digit pickup code pass for smooth handoffs.
+
+Impact & Appreciation Summary: Displays global and local food waste statistics alongside a personalized appreciation card (with a printable/downloadable summary) whenever a user logs or delivers food.
+
+FAQs & Enquiry Portal: Answers common questions around food safety, Veg/Non-Veg separation, and participation rules, paired with a working enquiry form for donors, shelters, and volunteers.
 
 Tech Stack
 
-React
+Frontend: React, JavaScript (ES6+), CSS
 
-Vite.js
+Routing: React Router (react-router-dom)
 
-React Router
+Build Tool: Vite.js
 
+Hosting & Continuous Deployment: Vercel
+
+Project Structure
+
+├── public/                 # Static assets
+├── src/
+│   ├── components/         # Shared Navbar, Footer, Cards, and Modals
+│   ├── pages/              # Home, Donate, Feed, Impact, and FAQ/Enquiry pages
+│   ├── data/               # Sample surplus listings and impact data
+│   ├── App.jsx             # Route configuration and shared state
+│   └── main.jsx            # Application entry point
+├── index.html              # Root HTML template
+├── vercel.json             # SPA rewrite rules for client-side routing
+├── package.json            # Dependencies and scripts
+└── README.md               # Project documentation
+
+
+Getting Started Locally
+
+Clone the repository:
+
+git clone https://github.com/your-username/your-repo-name.git
+cd your-repo-name
+
+
+Install dependencies:
+
+npm install
+
+
+Start the development server:
+
+npm run dev
+
+
+Build for production:
+
+npm run build
+
+
+Deployment
+
+This project is deployed on Vercel with automatic GitHub integration and SPA rewrite rules configured via vercel.json so all client-side routes load seamlessly on refresh.
+
+Visit the live deployment at https://ahaar-jeet.vercel.app/.
