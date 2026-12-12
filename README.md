@@ -50,31 +50,6 @@ Project Structure
 └── README.md               # Project documentation
 
 
-Getting Started Locally
-
-Clone the repository:
-
-git clone https://github.com/your-username/your-repo-name.git
-cd your-repo-name
-
-
-Install dependencies:
-
-npm install
-
-
-Start the development server:
-
-npm run dev
-
-
-Build for production:
-
-npm run build
-
-
-Deployment
-
 This project is deployed on Vercel with automatic GitHub integration and SPA rewrite rules configured via vercel.json so all client-side routes load seamlessly on refresh.
 
 Visit the live deployment at https://ahaar-jeet.vercel.app/.
