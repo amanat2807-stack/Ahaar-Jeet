@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Link,
   Navigate,
@@ -16,7 +16,6 @@ import FaqEnquiryView from './components/FaqEnquiryView';
 import ClaimModal from './components/ClaimModal';
 import AppreciationModal from './components/AppreciationModal';
 import {
-  INITIAL_LISTINGS,
   SIMULATED_BATCH_PRESETS,
   VERIFIED_RECEIVERS,
 } from './data/initialListings';
@@ -24,14 +23,13 @@ import {
   buildAppreciationMoment,
   calculatePlatformImpact,
 } from './utils/matchingEngine';
-import { isSupabaseConfigured } from './lib/supabaseClient';
 import {
-  claimSurplusListingInDb,
-  createSurplusListingInDb,
-  fetchSurplusListings,
-  fetchVerifiedReceivers,
-  markSurplusPickedUpInDb,
-  submitCommunityInquiryInDb,
+  buildNewListing,
+  generatePickupCode,
+  loadListingsFromStorage,
+  resetListingsInStorage,
+  saveInquiryToStorage,
+  saveListingsToStorage,
 } from './services/redistributionApi';
 
 function ScrollToTop() {
@@ -45,47 +43,17 @@ function ScrollToTop() {
 export default function App() {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const [listings, setListings] = useState(INITIAL_LISTINGS);
-  const [receivers, setReceivers] = useState(VERIFIED_RECEIVERS);
-  const [isLoadingData, setIsLoadingData] = useState(isSupabaseConfigured);
-  const [syncError, setSyncError] = useState('');
-  const [pendingActionId, setPendingActionId] = useState(null);
+  const [listings, setListings] = useState(() => loadListingsFromStorage());
+  const [receivers] = useState(VERIFIED_RECEIVERS);
 
   const [claimModalState, setClaimModalState] = useState(null);
   const [appreciationMoment, setAppreciationMoment] = useState(null);
   const [lastAppreciation, setLastAppreciation] = useState(null);
   const [simIndex, setSimIndex] = useState(0);
 
-  const loadFromSupabase = useCallback(async () => {
-    if (!isSupabaseConfigured) {
-      setIsLoadingData(false);
-      return;
-    }
-
-    setIsLoadingData(true);
-    setSyncError('');
-    try {
-      const [dbListings, dbReceivers] = await Promise.all([
-        fetchSurplusListings(),
-        fetchVerifiedReceivers(),
-      ]);
-      setListings(dbListings);
-      if (dbReceivers.length > 0) {
-        setReceivers(dbReceivers);
-      }
-    } catch (err) {
-      setSyncError(
-        err?.message ||
-          'Could not connect to Supabase backend. Showing local sample ledger.'
-      );
-    } finally {
-      setIsLoadingData(false);
-    }
-  }, []);
-
   useEffect(() => {
-    loadFromSupabase();
-  }, [loadFromSupabase]);
+    saveListingsToStorage(listings);
+  }, [listings]);
 
   const impact = useMemo(() => calculatePlatformImpact(listings), [listings]);
 
@@ -99,7 +67,7 @@ export default function App() {
   };
 
   const handleCreateListing = async (newEntry) => {
-    const savedListing = await createSurplusListingInDb(newEntry);
+    const savedListing = buildNewListing(newEntry);
     setListings((prev) => [savedListing, ...prev]);
     navigate('/feed');
 
@@ -112,77 +80,93 @@ export default function App() {
   };
 
   const handleConfirmClaim = async (listingId, receiverName, claimMode) => {
-    const updated = await claimSurplusListingInDb(
-      listingId,
-      receiverName,
-      claimMode
-    );
-    setListings((prev) =>
-      prev.map((item) => (item.id === listingId ? updated : item))
-    );
+    const pickupCode = generatePickupCode();
+    let updatedItem = null;
 
-    setLastAppreciation(
-      buildAppreciationMoment({
-        actionType: 'claimed',
-        listing: updated,
-        receiverName,
+    setListings((prev) =>
+      prev.map((item) => {
+        if (item.id !== listingId) return item;
+        updatedItem = {
+          ...item,
+          status: 'Claimed',
+          claimedBy: receiverName,
+          claimMode: claimMode || 'Claim Meal',
+          pickupCode,
+          claimedAtLabel: 'Just now',
+        };
+        return updatedItem;
       })
     );
 
-    return updated;
+    if (updatedItem) {
+      setLastAppreciation(
+        buildAppreciationMoment({
+          actionType: 'claimed',
+          listing: updatedItem,
+          receiverName,
+        })
+      );
+    }
+
+    return updatedItem;
   };
 
-  const handleMarkPickedUp = async (listingId) => {
-    const target = listings.find((l) => l.id === listingId);
-    if (!target) return;
+  const handleMarkPickedUp = (listingId) => {
+    let completedItem = null;
 
-    setPendingActionId(listingId);
-    setSyncError('');
-    try {
-      const updated = await markSurplusPickedUpInDb(listingId, target.claimedBy);
-      setListings((prev) =>
-        prev.map((item) => (item.id === listingId ? updated : item))
-      );
+    setListings((prev) =>
+      prev.map((item) => {
+        if (item.id !== listingId) return item;
+        completedItem = {
+          ...item,
+          status: 'Picked Up',
+          minutesRemaining: 0,
+          pickedUpAtLabel: 'Just now',
+        };
+        return completedItem;
+      })
+    );
 
+    if (completedItem) {
       triggerAppreciation(
         buildAppreciationMoment({
           actionType: 'picked_up',
-          listing: updated,
-          receiverName: updated.claimedBy,
+          listing: completedItem,
+          receiverName: completedItem.claimedBy,
         })
       );
-    } catch (err) {
-      setSyncError(err?.message || 'Unable to update pickup status.');
-    } finally {
-      setPendingActionId(null);
     }
   };
 
-  const handleSimulateBatch = async () => {
+  const handleSimulateBatch = () => {
     const preset =
       SIMULATED_BATCH_PRESETS[simIndex % SIMULATED_BATCH_PRESETS.length];
     setSimIndex((i) => i + 1);
-    setSyncError('');
 
-    try {
-      const savedListing = await createSurplusListingInDb({
-        ...preset,
-        safetyVerified: true,
-      });
-      setListings((prev) => [savedListing, ...prev]);
-      triggerAppreciation(
-        buildAppreciationMoment({
-          actionType: 'logged',
-          listing: savedListing,
-        })
-      );
-    } catch (err) {
-      setSyncError(err?.message || 'Unable to save simulated batch.');
-    }
+    const savedListing = buildNewListing({
+      ...preset,
+      safetyVerified: true,
+    });
+    setListings((prev) => [savedListing, ...prev]);
+
+    triggerAppreciation(
+      buildAppreciationMoment({
+        actionType: 'logged',
+        listing: savedListing,
+      })
+    );
   };
 
   const handleSubmitInquiry = async (inquiry) => {
-    await submitCommunityInquiryInDb(inquiry);
+    saveInquiryToStorage(inquiry);
+  };
+
+  const handleResetDemo = () => {
+    const fresh = resetListingsInStorage();
+    setListings(fresh);
+    setSearchQuery('');
+    setAppreciationMoment(null);
+    setLastAppreciation(null);
   };
 
   return (
@@ -196,34 +180,6 @@ export default function App() {
 
       <main className="main-content">
         <div className="container">
-          {syncError && (
-            <div
-              role="alert"
-              style={{
-                padding: '10px 14px',
-                marginBottom: '18px',
-                backgroundColor: 'var(--alert-terracotta-bg)',
-                border: '1px solid var(--alert-terracotta-border)',
-                color: 'var(--alert-terracotta-deep)',
-                borderRadius: 'var(--radius-sm)',
-                fontSize: '0.86rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '12px',
-              }}
-            >
-              <span>{syncError}</span>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={loadFromSupabase}
-              >
-                Retry Sync
-              </button>
-            </div>
-          )}
-
           <Routes>
             <Route
               path="/"
@@ -251,7 +207,7 @@ export default function App() {
                 <FeedView
                   listings={listings}
                   receivers={receivers}
-                  pendingActionId={pendingActionId}
+                  pendingActionId={null}
                   searchQuery={searchQuery}
                   onSearchChange={setSearchQuery}
                   onClearSearch={() => setSearchQuery('')}
@@ -290,12 +246,7 @@ export default function App() {
         <div className="container footer-inner">
           <div>
             <strong>Ahaar-Jeet</strong> · Civic Food Surplus &amp;
-            Redistribution Ledger ·{' '}
-            {isLoadingData
-              ? 'Syncing with Supabase…'
-              : isSupabaseConfigured
-              ? 'Connected to Supabase (ap-south-1)'
-              : 'Local mode'}
+            Redistribution Ledger
           </div>
           <div
             style={{
@@ -320,9 +271,9 @@ export default function App() {
             <button
               type="button"
               className="link-btn"
-              onClick={loadFromSupabase}
+              onClick={handleResetDemo}
             >
-              Refresh live data
+              Reset sample ledger
             </button>
           </div>
         </div>

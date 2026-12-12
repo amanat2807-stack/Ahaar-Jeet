@@ -876,7 +876,7 @@ export default function LogSurplusView({ receivers, onCreateListing }) {
             <CheckCircle2 size={16} />
             <span>
               {isSubmitting
-                ? 'Saving to Supabase…'
+                ? 'Publishing Batch…'
                 : 'Publish Surplus Batch to Feed'}
             </span>
           </button>

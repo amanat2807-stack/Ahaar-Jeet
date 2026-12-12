@@ -349,8 +349,8 @@ export default function FaqEnquiryView({ onSubmitInquiry }) {
                 style={{ flexShrink: 0, marginTop: '1px' }}
               />
               <span>
-                Contact details are stored securely under Row Level Security and
-                never displayed publicly.
+                Contact details are kept private for coordination and never
+                displayed publicly.
               </span>
             </div>
           </form>
