@@ -1,0 +1,56 @@
+:root {
+  /* Custom Earthy & Coastal Civic Palette:
+     #8D8741 (Olive), #659DBD (Cerulean), #DAAD86 (Sand), #BC986A (Ochre), #FBEEC1 (Buttercream) */
+  --palette-olive: #8D8741;
+  --palette-blue: #659DBD;
+  --palette-sand: #DAAD86;
+  --palette-ochre: #BC986A;
+  --palette-cream: #FBEEC1;
+
+  --bg-canvas: #FAF6E8;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #FBEEC1;
+  --bg-surface-warm: #FDF9EB;
+
+  --text-primary: #1E1C16;
+  --text-secondary: #4D483C;
+  --text-muted: #706857;
+  --text-inverse: #FFFFFF;
+
+  /* Primary Civic Olive (#8D8741 + accessible deep variant for buttons) */
+  --accent-forest: #8D8741;
+  --accent-forest-deep: #6C672F;
+  --accent-forest-hover: #585425;
+  --accent-forest-soft: #F3F1DF;
+
+  /* Cerulean Sky Accent (#659DBD) */
+  --accent-sage: #659DBD;
+  --accent-blue-deep: #386F8F;
+  --accent-blue-soft: #EBF4F9;
+
+  /* Warm Sand / Ochre Alerts (#DAAD86 & #BC986A) */
+  --alert-terracotta: #BC986A;
+  --alert-terracotta-deep: #7B562B;
+  --alert-terracotta-bg: #FCF2E7;
+  --alert-terracotta-border: #DAAD86;
+
+  /* Structural Rules */
+  --border-subtle: #E8DCC0;
+  --border-strong: #BC986A;
+  --border-ink: #1E1C16;
+
+  /* Typography: Print Editorial */
+  --font-serif: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Spacing */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --container-max: 1120px;
+
+  /* Elevation: Minimal, Print-like */
+  --shadow-card: 0 1px 2px rgba(30, 28, 22, 0.05);
+  --shadow-modal: 0 18px 48px rgba(30, 28, 22, 0.16);
+}

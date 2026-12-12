@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+
+# Local environment variables (use .env.example as template)
+.env
+.env.local
+.env.*.local
+
+# macOS / Editor
+.DS_Store
+*.log
